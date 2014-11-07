@@ -1,0 +1,56 @@
+== Procedure to ingest data from scratch ==
+
+Make sure your environment is correct or you could get the wrong Java or Accumulo instance:
+
+<code>. ./accumulo-env.sh</code>
+
+Create the Accumulo table in the Accumulo instance:
+
+ <nowiki>
+  accumulo shell -u root -p secret
+  droptable soilabundance
+  createtable soilabundance
+ </nowiki>
+
+Copy a comma separated file to HDFS. Here I am copying a file from ~/darren directory to my HDFS directory, users/darren.
+
+ <nowiki>hadoop fs -copyFromLocal ~/darren/soilabundance.csv users/darren</nowiki>
+
+Create a shell script to process the data using the MapReduce job in the marker-genes-0.0.1-SNAPSHOT.jar file like the following and then run it.
+
+ <nowiki>
+  #!/bin/bash
+  #
+  $ACCUMULO_HOME/bin/tool.sh ~/darren/marker-genes-0.0.1-SNAPSHOT.jar gov.pnnl.marker.genes.ingest.MapReduceCSV -u root -p secret -z accum2 -i accumulo -t soilabundance --input users/darren/soilabundance.csv
+ </nowiki>
+
+We need to make sure that the directory we are going to write out the Fasta files to does not exist so we need to remove the output directory before we run the scan.
+
+ <nowiki>hadoop fs -rmr users/darren/combine</nowiki>
+
+Create a shell script to scan the data using the MapReduce job in the marker-genes-0.0.1-SNAPSHOT.jar file like the following and then run it.
+
+ <nowiki>
+ The command line arguments are:
+  --output     - an HDFS directory that will be create and hold all the Fasta files from the scan
+  --columns    - a comma separated list of specific HMM name (e.g. Phylofacts bpg0100217)
+  --gtscore    - a floating point value > 0.0 to filter out all sequences with bit scores lower than this value
+  --gtpctcov   - a floating point value > 0.0 to filter out all sequences with percent of coverage lower than this value 
+  --gtpostprob - a floating point value > 0.0 to filter out all sequences with posterior probability lower than this value
+ </nowiki>
+
+ <nowiki>
+  #!/bin/bash
+  #
+  $ACCUMULO_HOME/bin/tool.sh ~/darren/marker-genes-0.0.1-SNAPSHOT.jar gov.pnnl.marker.genes.scan.MapReduceScan -u root -p secret -z accum2 -i accumulo -t soilabundance --output users/darren/combine --columns bpg0100217,bpg0100291 --gtscore 10.0
+ </nowiki>
+
+The last step is to combine all the Fasta files with a command like:
+
+ <nowiki>
+  hadoop fs -copyToLocal users/darren/combine/*.fna /data/darren
+  cat /data/darren/p*.fna > /data/darren/soil.fna
+  rm -rf /data/darren/p*.fna
+ </nowiki>
+
+NOTE: The scripts are running MapReduce jobs that generate LOTS (100s to 1000s of lines) of output!
