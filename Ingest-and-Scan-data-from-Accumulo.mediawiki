@@ -10,7 +10,7 @@ Create the Accumulo table in the Accumulo instance:
 
  <nowiki>
   accumulo shell -u root -p secret
-  droptable soilabundance
+  droptable --force soilabundance
   createtable soilabundance
  </nowiki>
 
