@@ -1,6 +1,7 @@
 == Procedure to ingest data from scratch ==
 
 ASSUMPTION 1: You have an environment variable, $SOILHOME, that expands to the actual locations in the document below (e.g. export SOILHOME="soilhome").
+
 ASSUMPTION 2: You have built the jar, marker-genes-0.0.1-SNAPSHOT.jar, have an input file named soilabundance.csv, and copied both of those files to the ~/$SOILHOME directory on the system where you are going to run ingest and scan.
 
 Make sure your environment is correct or you could get the wrong Java or Accumulo instance:
