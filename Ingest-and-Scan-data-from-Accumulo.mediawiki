@@ -1,5 +1,7 @@
 == Procedure to ingest data from scratch ==
 
+ASSUMPTION: You have built the jar, marker-genes-0.0.1-SNAPSHOT.jar, have an input file named soilabundance.csv, and copied both of those files to the ~/$USER directory on the system where you are going to run ingest and scan.
+
 Make sure your environment is correct or you could get the wrong Java or Accumulo instance:
 
 <code>. ./accumulo-env.sh</code>
@@ -12,21 +14,21 @@ Create the Accumulo table in the Accumulo instance:
   createtable soilabundance
  </nowiki>
 
-Copy a comma separated file to HDFS. Here I am copying a file from ~/darren directory to my HDFS directory, users/darren.
+Copy a comma separated file to HDFS. Here I am copying a file from ~/$USER directory to my HDFS directory, users/$USER.
 
- <nowiki>hadoop fs -copyFromLocal ~/darren/soilabundance.csv users/darren</nowiki>
+ <nowiki>hadoop fs -copyFromLocal ~/$USER/soilabundance.csv users/$USER</nowiki>
 
 Create a shell script to process the data using the MapReduce job in the marker-genes-0.0.1-SNAPSHOT.jar file like the following and then run it.
 
  <nowiki>
   #!/bin/bash
   #
-  $ACCUMULO_HOME/bin/tool.sh ~/darren/marker-genes-0.0.1-SNAPSHOT.jar gov.pnnl.marker.genes.ingest.MapReduceCSV -u root -p secret -z accum2 -i accumulo -t soilabundance --input users/darren/soilabundance.csv
+  $ACCUMULO_HOME/bin/tool.sh ~/$USER/marker-genes-0.0.1-SNAPSHOT.jar gov.pnnl.marker.genes.ingest.MapReduceCSV -u root -p secret -z accum2 -i accumulo -t soilabundance --input users/$USER/soilabundance.csv
  </nowiki>
 
 We need to make sure that the directory we are going to write out the Fasta files to does not exist so we need to remove the output directory before we run the scan.
 
- <nowiki>hadoop fs -rmr users/darren/combine</nowiki>
+ <nowiki>hadoop fs -rmr users/$USER/combine</nowiki>
 
 Create a shell script to scan the data using the MapReduce job in the marker-genes-0.0.1-SNAPSHOT.jar file like the following and then run it.
 
@@ -42,15 +44,15 @@ Create a shell script to scan the data using the MapReduce job in the marker-gen
  <nowiki>
   #!/bin/bash
   #
-  $ACCUMULO_HOME/bin/tool.sh ~/darren/marker-genes-0.0.1-SNAPSHOT.jar gov.pnnl.marker.genes.scan.MapReduceScan -u root -p secret -z accum2 -i accumulo -t soilabundance --output users/darren/combine --columns bpg0100217,bpg0100291 --gtscore 10.0
+  $ACCUMULO_HOME/bin/tool.sh ~/$USER/marker-genes-0.0.1-SNAPSHOT.jar gov.pnnl.marker.genes.scan.MapReduceScan -u root -p secret -z accum2 -i accumulo -t soilabundance --output users/$USER/combine --columns bpg0100217,bpg0100291 --gtscore 10.0
  </nowiki>
 
 The last step is to combine all the Fasta files with a command like:
 
  <nowiki>
-  hadoop fs -copyToLocal users/darren/combine/*.fna /data/darren
-  cat /data/darren/p*.fna > /data/darren/soil.fna
-  rm -rf /data/darren/p*.fna
+  hadoop fs -copyToLocal users/$USER/combine/*.fna /data/$USER
+  cat /data/$USER/p*.fna > /data/$uSER/soil.fna
+  rm -rf /data/$USER/p*.fna
  </nowiki>
 
-NOTE: The scripts are running MapReduce jobs that generate LOTS (100s to 1000s of lines) of output!
+NOTE: The scripts running MapReduce jobs generate LOTS (100s to 1000s of lines) of output!
