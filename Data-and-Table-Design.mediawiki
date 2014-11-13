@@ -1,0 +1,36 @@
+== Data and Key/Value Design ==
+
+
+=== Data Fields in a CSV input file ===
+
+{|
+|SEQUENCE MD5||HMM NAME||QUERY LENGTH||QUERY NAME||DOMAIN e-VALUE||DOMAIN BITSCORE||DOMAIN BIAS||HMM FROM||HMM TO||QUERY FROM||QUERY TO||POSTERIOR PROBABILITY||DESCRIPTION||FAMILY TYPE||GENE||ENZYME COMMISSION||DOMAIN_GA||DOMAIN_TC||DOMAIN_NC||PERCENT COVERAGE||SEQUENCE
+|-
+|825e6ca0bd07ca6b2485ce90fe5c4ebd||TIGR00002||71||SDF.ALER~kiki~GCbin~tb.aeh~Contig_21_319717~fgs~CDS.1399||6.7e-28||94.7||
+0.3||3||71||2||70||0.98||ribosomal protein S16||equivalog||rpsP||&nbsp;||45.30||45.30||40.60||0.97||MIRLARFGAKKKPFYRIVVIEKVRARNGRNLEVVGH
+YNPLTSRAAVVLKHDRVEYWTKNGAQMSDTVKRLV
+|}
+
+=== Key Value Design ===
+
+{| class="wikitable"
+|colspan="5"|Key
+|rowspan="3"|Value
+|-
+|rowspan="2"|RowID||colspan="3"|Column||rowspan="2"|Timestamp
+|-
+|Family||Qualifier||Visibility
+|}
+
+From the Data in the CSV file(s), we extract the values:
+<ul>
+ <li> Where RowID is the "SEQUENCE MD5" </li>
+ <li> the Column Family is the "HMM NAME" </li>
+ <li> the Column Qualifiers are: </li>
+ <ul>
+   <li> "data" with a string value of the Fasta Record described in the next section </li>
+   <li> "score" with a floating point value of the "DOMAIN BITSCORE" </li>
+   <li> "postprob" with a floating point value of the "POSTERIOR PROBABILITY" </li>
+   <li> "pctcov" with a floating point value of the "PERCENT COVERAGE" </li>
+ </ul>
+</ul>
