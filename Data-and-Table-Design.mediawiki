@@ -1,6 +1,5 @@
 == Data and Key/Value Design ==
 
-
 === Data Fields in a CSV input file ===
 
 {|
@@ -9,6 +8,7 @@
 |825e6ca0bd07ca6b2485ce90fe5c4ebd||TIGR00002||71||SDF.ALER~kiki~GCbin~tb.aeh~Contig_21_319717~fgs~CDS.1399||6.7e-28||94.7||
 0.3||3||71||2||70||0.98||ribosomal protein S16||equivalog||rpsP||&nbsp;||45.30||45.30||40.60||0.97||MIRLARFGAKKKPFYRIVVIEKVRARNGRNLEVVGH
 YNPLTSRAAVVLKHDRVEYWTKNGAQMSDTVKRLV
+|-
 |004029085ac1915ed7b7355a9054c870||TIGR00414||201||SDF.ALER~kiki~GCbin~tb.amj~Contig_5_809075~fgs~CDS.696||2.3e-95||318.2||0.0||212||406||1||201||0.99||serine--tRNA ligase||equivalog||serS||6.1.1.11||301.65||301.65||225.60||1.00||LPKFAGDAFKTSKADPDKSFDLYLIPTAEVPVTNFHADEILEERALPLSYVAYTPCFRSEAGSYGKDVRGLIRQHQFDKVELVRFATPEQSPAEHELLTSHAEEVLKRLGLHHRVVQLCAGDLGFSPRRTYDLEVWLPAHNEFREISSCSNYGDFQARRAQIRYRDEKTKKVQLAHTLNGSALAVGRTLVAILEQYQQKDG
 |}
 
@@ -36,9 +36,28 @@ From the Data in the CSV file(s), we extract the values:
  </ul>
 </ul>
 
+The Java code for creating a record (Accumulo Mutation) is pretty straight forward:
+
+<source lang="java" collapse="true" first-line="2">
+            final CSVParser parser = new CSVParser();
+            final String[] fields = parser.parseLine(value.toString());
+
+            final Mutation mutation = new Mutation(fields[AccumuloStructure.AA_MD5_OFFSET]);
+            mutation.put(fields[1], "data", generateFastaRecord(fields));
+            mutation.put(fields[1], "post_prob", fields[AccumuloStructure.PP_OFFSET]);
+            mutation.put(fields[1], "score", fields[AccumuloStructure.SCORE_OFFSET]);
+            mutation.put(fields[1], "pctcov", fields[AccumuloStructure.PCTCOV_OFFSET]);
+</source>
+
+The method, generateFastaRecord, creates the string value for the "data" column qualifier in the form of the Fasta Record Output in the section below.
+
 == Fasta Record Output ==
 
 The output for a scan for TIGR00414 from the data in the table above would produce a Fasta file output in the format below:
 
->SDF.ALER~kiki~GCbin~tb.amj~Contig_5_809075~fgs~CDS.696 004029085ac1915ed7b7355a9054c870,TIGR00414,201,SDF.ALER~kiki~GCbin~tb.amj~Contig_5_809075~fgs~CDS.696,2.3e-95,318.2,0.0,212,406,1,201,0.99,serine--tRNA ligase,equivalog,serS,6.1.1.11,301.65,301.65,225.60,1.00
-LPKFAGDAFKTSKADPDKSFDLYLIPTAEVPVTNFHADEILEERALPLSYVAYTPCFRSEAGSYGKDVRGLIRQHQFDKVELVRFATPEQSPAEHELLTSHAEEVLKRLGLHHRVVQLCAGDLGFSPRRTYDLEVWLPAHNEFREISSCSNYGDFQARRAQIRYRDEKTKKVQLAHTLNGSALAVGRTLVAILEQYQQKDG
+ <nowiki>
+   >SDF.ALER~kiki~GCbin~tb.amj~Contig_5_809075~fgs~CDS.696 004029085ac1915ed7b7355a9054c870,TIGR00414,201,SDF.ALER~kiki~GCbin~tb.amj~Contig_5_809075~fgs~CDS.696,2.3e-95,318.2,0.0,212,406,1,201,0.99,serine--tRNA ligase,equivalog,serS,6.1.1.11,301.65,301.65,225.60,1.00
+   LPKFAGDAFKTSKADPDKSFDLYLIPTAEVPVTNFHADEILEERALPLSYVAYTPCFRSEAGSYGKDVRGLIRQHQFDKVELVRFATPEQSPAEHELLTSHAEEVLKRLGLHHRVVQLCAGDLGFSPRRTYDLEVWLPAHNEFREISSCSNYGDFQARRAQIRYRDEKTKKVQLAHTLNGSALAVGRTLVAILEQYQQKDG
+ </nowiki>
+
+The first line of output above has the sequence name and then all of the data as a fasta comment. The second line of output is the sequence data. This allows the user to see the HMM metadata (data Provenance) in the output file. 
