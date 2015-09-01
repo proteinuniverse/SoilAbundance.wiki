@@ -20,7 +20,8 @@ Copy a comma separated file to HDFS. Here I am copying a file from ~/$SOILHOME d
 
  <nowiki>
   hadoop fs -rm -f users/$SOILHOME/soilabundance.csv
-  hadoop fs -copyFromLocal ~/$SOILHOME/soilabundance.csv users/$SOILHOME
+  hadoop fs -mkdir users/$SOILHOME
+  hadoop fs -copyFromLocal ~/$SOILHOME/soilabundance.csv users/$SOILHOME/soilabundance.csv
  </nowiki>
 
 Create a shell script to process the data using the MapReduce job in the marker-genes-0.0.1-SNAPSHOT.jar file like the following and then run it.
